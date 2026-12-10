@@ -1,0 +1,16 @@
+{
+  "name": "signbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signbook — 옥외광고물 표시·안전점검·정비 대장의 허가·표시기간·실명제·점검 대상·안전점검 기일·결과·조치·철거를 여덟 신호로 점검하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "NODE_OPTIONS=\"--require ./scripts/local-dns.cjs\" vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

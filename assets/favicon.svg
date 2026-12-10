@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Signbook">
+<rect width="64" height="64" rx="13" fill="#3a2f52"/>
+<rect x="12" y="10" width="40" height="22" rx="3" fill="#e3ddec"/>
+<path d="M19 18h16M19 24h11" stroke="#3a2f52" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M32 32v22" stroke="#e3ddec" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="46" cy="42" r="6" fill="none" stroke="#9c3a1c" stroke-width="2.6"/>
+</svg>

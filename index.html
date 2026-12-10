@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signbook — 간판에는 번호를, 점검에는 기한을</title>
+<meta name="description" content="옥외광고물 표시·안전점검·정비 대장을 여덟 신호로 점검합니다. 허가·신고, 표시기간과 연장, 실명제와 제작자, 점검 대상 판정, 최초 15일·연장 30일 점검 기일, 점검 결과와 증명서, 위반명령과 이행강제금, 철거와 보존을 행 번호로 짚습니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/signbook/">
+<meta name="theme-color" content="#f6f1e6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Signbook">
+<meta property="og:title" content="간판에는 번호를, 점검에는 기한을">
+<meta property="og:description" content="허가번호·표시기간·실명제, 안전점검 대상과 기일, 불합격 뒤 조치와 이행강제금, 기간이 끝난 간판의 철거. 옥외광고물 대장을 여덟 신호로 점검합니다.">
+<meta property="og:url" content="https://changgi.github.io/signbook/">
+<meta property="og:image" content="https://changgi.github.io/signbook/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Signbook 화면 — 옥외광고물 표시·안전점검·정비 대장의 여덟 신호 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Signbook — 간판에는 번호를, 점검에는 기한을">
+<meta name="twitter:description" content="허가·표시기간·실명제·안전점검·이행강제금·철거를 한 장의 옥외광고물 대장에서 점검합니다.">
+<meta name="twitter:image" content="https://changgi.github.io/signbook/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :root {
+    --paper: #f6f1e6;
+    --paper-2: #eae1d0;
+    --card: #fdfaf3;
+    --ink: #191512;
+    --ink-2: #2a2320;
+    --muted: #4d453d;
+    --faint: #5e574e;
+    --rule: #d9cdb8;
+    --rule-2: #e8dfcd;
+    --navy: #3a2f52;
+    --navy-2: #55466f;
+    --navy-soft: #e3ddec;
+    --signal: #9c3a1c;
+    --signal-soft: #f7e2d7;
+    --amber: #74550f;
+    --ok: #1f4a3c;
+    --ok-soft: #dbeae1;
+  }
+  body {
+    background-image:
+      radial-gradient(1000px 360px at 6% -8%, rgba(58, 47, 82, 0.14), transparent 70%),
+      radial-gradient(760px 320px at 96% 4%, rgba(156, 58, 28, 0.07), transparent 72%),
+      repeating-linear-gradient(0deg, rgba(25, 21, 18, 0.014) 0 1px, transparent 1px 4px);
+  }
+  .eyebrow { color: var(--navy); }
+  :focus-visible { outline: 2px solid #9c3a1c; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+  .stackbar { display: flex; gap: 2px; height: 12px; margin: 4px 0 8px; border-radius: 3px; overflow: hidden; background: var(--rule-2); }
+  .stackbar i { display: block; height: 100%; }
+  .stackbar i[data-k="clear"] { background: var(--navy); }
+  .stackbar i[data-k="permit"] { background: #6a6478; }
+  .stackbar i[data-k="period"] { background: #96751a; }
+  .stackbar i[data-k="realname"] { background: #7d8f6b; }
+  .stackbar i[data-k="subject"] { background: #5f6f8c; }
+  .stackbar i[data-k="result"] { background: var(--signal); }
+  .stackbar i[data-k="enforce"] { background: #8c5a3c; }
+  .stackbar i[data-k="keep"] { background: #a9a291; }
+  .stackkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 12px; color: var(--faint); }
+  .stackkey li { display: flex; align-items: center; gap: 5px; }
+  .stackkey i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .specimen .mini { table-layout: fixed; width: 100%; }
+  .specimen .mini th, .specimen .mini td { white-space: normal; overflow-wrap: anywhere; }
+  .specimen .mini th:nth-child(1), .specimen .mini td:nth-child(1) { width: 34%; }
+  .specimen .mini th:nth-child(2), .specimen .mini td:nth-child(2) { width: 22%; }
+  .specimen .mini th:nth-child(3), .specimen .mini td:nth-child(3) { width: 44%; }
+  html[data-lang="en"] .specimen .mini { font-size: 12px; }
+  .qgrid { display: grid; gap: 6px; overflow-x: auto; }
+  .qhead, .qrow { display: grid; grid-template-columns: minmax(132px, 188px) repeat(8, minmax(26px, 1fr)) 62px; gap: 6px; align-items: center; }
+  .qhead { font-size: 10px; color: var(--ink-2); font-weight: 700; letter-spacing: 0.02em; }
+  .qhead span { white-space: nowrap; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .qhead span:first-child { text-align: left; }
+  .qhead span:last-child { text-align: right; }
+  .qrow { min-height: 28px; font-size: 13px; padding: 2px 0; border-bottom: 1px dashed var(--rule-2); }
+  .qrow__name { font: 600 12px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell { width: 20px; height: 20px; border-radius: 50%; background: #e9e5d8; border: 1px solid var(--rule); }
+  .cell[data-on="1"] { background: var(--navy); border-color: transparent; }
+  .cell[data-on="0"] { background: #f7f3e9; border-color: #dcd6c5; border-style: dashed; }
+  .cell[data-k="late"] { border-radius: 4px; background: var(--signal); border-color: transparent; }
+  .qrow__val { font: 600 11px/1.4 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .qrow[data-k="short"] .qrow__val { color: var(--signal); font-weight: 700; }
+  .qkey { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+  .qkey li { display: flex; align-items: center; gap: 6px; }
+  .qkey i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; background: #e9e5d8; border: 1px solid var(--rule); }
+  .qkey i[data-on="1"] { background: var(--navy); border-color: transparent; }
+  .dtable { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .dtable th, .dtable td { padding: 7px 8px; border-bottom: 1px solid var(--rule-2); text-align: left; white-space: nowrap; }
+  .dtable th { font-size: 12px; color: var(--ink-2); }
+  .dtable td.num, .dtable th.num { text-align: right; }
+  .dtable td[data-k="over"] { color: var(--signal); font-weight: 700; }
+  .dtable td[data-k="ok"] { color: var(--ok); }
+  .dtable tr[data-k="over"] { background: var(--signal-soft); }
+  .dtable__legend { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media (max-width: 640px) {
+    .topbar__inner { gap: 6px 10px; flex-wrap: wrap; padding: 6px 0; }
+    .topnav { flex: 1 1 100%; order: 3; min-width: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0 2px; }
+    .topnav a { padding: 0 7px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+    .specimen .mini { font-size: 12.5px; }
+    .specimen .mini th, .specimen .mini td { white-space: normal; padding: 6px 4px; }
+    .toolbar__right { flex-wrap: wrap; width: 100%; margin-left: 0; }
+    .segmented { flex-wrap: wrap; border-radius: 16px; max-width: 100%; }
+    .qhead, .qrow { grid-template-columns: minmax(88px, 110px) repeat(8, minmax(18px, 1fr)) 48px; gap: 2px; }
+    .qhead { font-size: 8px; }
+    .qhead span:last-child { display: none; }
+    .qrow__val { font-size: 9px; }
+    .cell { width: 14px; height: 14px; }
+    .dtable { font-size: 12.5px; }
+    .dtable th, .dtable td { padding: 6px 4px; white-space: normal; }
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Signbook","alternateName":"간판에는 번호를, 점검에는 기한을","url":"https://changgi.github.io/signbook/","description":"옥외광고물 표시·안전점검·정비 대장을 여덟 신호로 점검하는 정적 도구. 대장은 전송되지 않습니다.","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":["ko","en"],"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"송창기","url":"https://changgi.archives.ai.kr/"}}
+</script>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">광고물 대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Signbook 홈">
+      <span class="brand__mark" aria-hidden="true">SB</span>
+      <span class="brand__name"><b>Signbook</b><span>옥외광고물 표시·안전점검·정비 대장</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">광고물 대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#roster">광고물별</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Outdoor advertising · the number on the sign</p>
+      <h1 id="hero-title">간판에는 번호를,<br>점검에는 기한을</h1>
+      <p class="lede">간판은 세워 두는 동안 조용히 늙습니다. 허가·신고번호와 표시기간, 제작자명을 간판에 적는 실명제, 4층 이상 벽면과 높이 5미터 돌출간판부터 받아야 하는 안전점검, 최초 표시 뒤 15일·연장 때 만료 전후 30일의 신청 기한, 불합격한 간판을 그대로 두었을 때의 제거 명령과 이행강제금, 기간이 끝난 간판의 철거까지 — 어느 하나가 비면 그 간판은 거리 위의 책임 없는 물건이 됩니다. 이 도구는 기관의 옥외광고물 대장 한 장을 여덟 신호에 견주어, 점검 대상인데 점검을 받지 않은 간판, 담당자가 아니오로 적었지만 실제로는 대상인 간판, 기간이 끝나고도 남아 있는 간판을 행 번호로 먼저 짚습니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 광고물 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 기준</a>
+      </div>
+      <ul class="proof">
+        <li><b>12</b><span>표본 광고물</span></li>
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>29</b><span>대장 항목</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 옥외광고물 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 가상 광고물 대장 12건</b>
+        <span>12행 · 29열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">B</span>
+          <span class="specimen__num">75.3</span>
+          <span class="specimen__unit">/ 100<br>지적 21건</span>
+        </div>
+        <div class="stackbar" role="img" aria-label="광고물별 판정 분포 — 허가 2 · 기간 3 · 실명 1 · 대상 2 · 결과 2 · 조치 2">
+          <i data-k="permit" style="width:16.7%"></i>
+          <i data-k="period" style="width:25%"></i>
+          <i data-k="realname" style="width:8.3%"></i>
+          <i data-k="subject" style="width:16.7%"></i>
+          <i data-k="result" style="width:16.7%"></i>
+          <i data-k="enforce" style="width:16.6%"></i>
+        </div>
+        <ul class="stackkey">
+          <li><i style="background:#6a6478"></i>허가 2</li>
+          <li><i style="background:#96751a"></i>기간 3</li>
+          <li><i style="background:#7d8f6b"></i>실명 1</li>
+          <li><i style="background:#5f6f8c"></i>대상 2</li>
+          <li><i style="background:#9c3a1c"></i>결과 2</li>
+          <li><i style="background:#8c5a3c"></i>조치 2</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>광고물</th><th>판정</th><th>어긋난 자리</th></tr></thead>
+          <tbody>
+            <tr><td>한솔의원 벽면간판</td><td>대상</td><td>5층인데 대상란은 아니오, 점검 기록 없음</td></tr>
+            <tr><td>북부상가 옥상간판</td><td>결과</td><td>점검 불합격, 제거 명령 없음</td></tr>
+            <tr><td>서부시장 현수막</td><td>기간</td><td>4월 30일 종료, 연장도 철거도 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>점검대상 9건</span><span>점검 미실시 1건</span><span>위반명령 2건</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 광고물 대장</p>
+      <h2 id="input-title">간판 하나에 한 줄이면 됩니다</h2>
+      <p class="sec__lede">머리글 한 줄과 광고물 하나당 한 줄입니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 설치높이·가로·면적·층수는 숫자로 적으면 시행령 제36조 기준으로 점검 대상인지 스스로 셉니다. 점검대상란에는 담당자가 판단한 예·아니오를 적고, 도구가 계산한 값과 다르면 그 행을 짚습니다. 실명표시는 허가번호·표시기간·제작자명이 간판에 보이는지 여부입니다. 판정 기준일은 2026-12-10입니다. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>옥외광고물 표시·안전점검·정비 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 어긋난 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 바로 선 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">옥외광고물 표시·안전점검·정비 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 허가번호, 광고물명, 광고주, 제작자, 소관부서, 소재지, 근거법령, 광고물종류, 설치높이, 가로, 면적, 층수, 허가구분, 허가일, 표시시작일, 표시종료일, 연장신청일, 실명표시, 점검대상, 점검신청일, 점검일, 점검결과, 증명서, 위반명령일, 이행일, 이행강제금, 철거일, 보존기간, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 대장은 간판의 기한을 지킨 기록인가</h2>
+      <p class="sec__lede">여덟 신호는 각각 다른 자리를 봅니다. 허가·신고는 번호와 근거·구분·허가일이 있는가, 표시기간·연장은 시작과 종료가 서고 만료 전후 30일 안에 연장했는가, 실명제·제작자는 번호·기간·제작자명이 간판에 보이는가, 점검 대상 판정은 시행령 제36조 기준과 대장 표시가 같은가, 안전점검 기일은 최초 15일·연장 30일 안에 신청했는가, 점검 결과·증명서는 합격과 별지 제6호서식 증명서가 있는가, 위반 조치·강제금은 불합격 뒤 명령과 계고·부과가 순서대로였는가, 철거·기록은 기간이 끝난 간판을 내리고 보존기간을 적었는가입니다. 각 신호는 그 신호에 걸린 광고물의 비율만큼 점수를 잃습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>대장 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="roster" class="sec" aria-labelledby="roster-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 광고물별</p>
+      <h2 id="roster-title">어느 간판부터 확인할까</h2>
+      <p class="sec__lede">막대 하나가 광고물 하나이고, 길이는 그 행에 허가·기간·실명·대상·점검·결과·조치·기록이 얼마나 붙었는지입니다. 그 아래 표가 이 도구의 중심입니다 — 표시기간이 며칠 남았는지, 실명 표시가 있는지, 점검 대상인데 점검일이 비었는지, 철거일과 보존기간이 있는지를 나란히 놓고 확인이 필요한 칸을 붉게 표시합니다. 마지막 단계 판은 광고물마다 여덟 단계를 놓고 대장에 기록이 있는 단계를 채웁니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>광고물별 완성도</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>광고물</span></li>
+        <li><b id="k-target">—</b><span>점검대상</span></li>
+        <li><b id="k-expired">—</b><span>기간 만료</span></li>
+        <li><b id="k-open">—</b><span>점검 미실시</span></li>
+        <li><b id="k-force">—</b><span>위반명령</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>광고물별 대상·기간·실명·점검·철거</h3><span class="panel__note" id="due-note">—</span></div>
+      <div class="table-scroll">
+        <table class="dtable" id="due-table">
+          <thead><tr><th>광고물</th><th>종류</th><th>기간 종료</th><th>실명</th><th>안전점검</th><th>철거·보존</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="dtable__legend" id="due-legend">—</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>단계 판 — 허가에서 기록까지</h3><span class="panel__note" id="stage-note">—</span></div>
+      <div class="qgrid" id="stage-grid" aria-live="polite"></div>
+      <ul class="qkey">
+        <li><i data-on="1"></i>기록 있음</li>
+        <li><i data-on="0"></i>기록 없음</li>
+        <li><i style="background:#9c3a1c;border-color:transparent"></i>어긋남·기한 지남</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>광고물·허가구분·기간·판정</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="period" aria-pressed="false" type="button">기간</button>
+            <button class="seg2" data-code="realname" aria-pressed="false" type="button">실명</button>
+            <button class="seg2" data-code="timing" aria-pressed="false" type="button">점검</button>
+            <button class="seg2" data-code="enforce" aria-pressed="false" type="button">조치</button>
+            <button class="seg2" data-code="keep" aria-pressed="false" type="button">기록</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>광고물</th><th>종류</th><th>허가구분</th><th>기간</th><th>점검</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번 주에 볼 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 점검 대상인데 점검이 없으면 최초 표시일을 확인해 15일 안에 신청하고, 불합격인데 명령이 없으면 제거 명령을 내린 뒤 이행하지 않을 때 상당한 기간을 정해 문서로 계고하고 500만원 이하의 이행강제금을 1년에 두 번까지 부과합니다. 기간이 끝난 간판은 연장 허가를 받거나 철거를 확인하고, 허가번호·표시기간·제작자명이 간판에 보이도록 실명 표시를 다시 합니다. 고친 뒤 같은 대장을 다시 넣어 점수와 지적 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">몇 건 가운데 몇 건인지, 어떤 기한과 기준일로 셈했는지를 함께 적습니다. 이 보고서는 광고물이 적법했는지를 새로 판단하지 않고, 광고물 대장을 마감하기 전에 다시 볼 자리를 정리할 뿐입니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-txt" type="button">TXT 저장</button>
+        <button class="btn small ghost" id="export-json" type="button">JSON 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>허가·신고, 그리고 간판에 적히는 세 가지</h3>
+        <p>「옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 법률」 제3조제1항은 도시지역, 문화유산·자연유산 보호구역, 보전산지, 자연공원, 도로·철도·공항·하천 등에서 광고물을 표시하려면 시장등의 허가를 받거나 신고하도록 합니다. 표시·설치 기간이 30일 이내인 비영리 목적 광고물은 허가·신고가 적용되지 않습니다(제8조제1항). 허가를 받거나 신고한 자는 간판에 허가·신고번호, 표시기간, 제작자명 등을 표시해야 합니다(제16조제1항). 이 도구는 허가번호·근거 조문·허가구분·허가일과 실명 표시, 제작자를 함께 셉니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>점검 대상은 숫자로 정해지고, 기한은 열닷새와 서른 날</h3>
+        <p>시행령 제36조는 4층 이상에 설치하는 벽면 이용 간판, 한 변이 10미터 이상인 벽면 간판, 높이가 5미터 이상이고 한 면이 1제곱미터 이상인 돌출간판, 옥상간판, 높이가 4미터 이상인 지주 이용 간판·공공시설물·교통시설 이용 광고물·현수막 지정게시시설, 높이 4미터 이상 게시시설의 애드벌룬을 안전점검 대상으로 둡니다. 점검은 최초로 표시한 경우와 규격·자재·위치를 바꾼 경우 표시·변경일부터 15일 이내, 표시기간을 연장하는 경우 만료일 전후 30일 이내에 신청합니다(시행령 제37조②③). 합격하면 별지 제6호서식 안전점검증명서를 발급합니다(제37조④). 이 도구는 층수·높이·가로·면적·종류로 대상을 다시 계산해 담당자의 표시와 다르면 그 행을 짚습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>불합격이면 제거 명령, 이행이 없으면 1년에 두 번</h3>
+        <p>허가·신고·금지·제한을 위반했거나 안전점검에 합격하지 못한 광고물에는 제거 등 필요한 조치를 명해야 합니다(법 제10조제1항). 명령을 받고 조치 기간 내에 이행하지 않으면 500만원 이하의 이행강제금을 부과·징수하며, 최초 명령일을 기준으로 1년에 2회 이내에서 반복합니다(제10조의3①④). 부과 전에는 상당한 기간을 정해 문서로 계고해야 합니다(제10조의3②). 표시기간이 끝난 광고물은 연장 허가를 받거나 철거해야 합니다. 이 도구는 명령일·이행일·부과 횟수와 철거일을 순서대로 견줍니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2f52" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>낮은 점수는 “이 대장으로는 간판의 기한과 조치가 확인되지 않는다”는 뜻입니다. 광고물이 적법했는지, 이행강제금 액수가 맞는지를 새로 판정하는 것이 아니며, 시장등의 판단이 우선합니다. 허가증·안전점검증명서·현장 사진 원본이 대장보다 앞섭니다. 이 페이지는 감사나 평가가 아닙니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Signbook</strong>
+        <p>옥외광고물 대장의 허가·표시기간·실명제·점검 대상·안전점검 기일·결과·조치·철거를 여덟 신호와 견주어, 확인이 필요한 간판과 지난 기한을 행 번호로 짚는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/signbook">GitHub 저장소</a>
+        <a href="https://github.com/changgi/signbook/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/signbook/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#eae1d0;color:#3a2f52">이 도구는 브라우저에서 광고물 대장을 판정합니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261210a"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "Signbook — 옥외광고물 표시·안전점검·정비 대장",
+  "short_name": "Signbook",
+  "description": "옥외광고물 대장의 허가·표시기간·실명제·점검 대상·안전점검 기일·결과·조치·철거를 여덟 신호로 점검하는 정적 도구.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#3a2f52",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
